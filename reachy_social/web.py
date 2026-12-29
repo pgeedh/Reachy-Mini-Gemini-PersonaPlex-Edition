@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 from .companion import Companion, angles_to
 from .gaze import CONTROLLERS
 from .motion import EXPRESSIONS
-from .sim import CONTROL_DT, SimRobot, hero_camera
+from .pose import CONTROL_DT
 
 PAGE = Path(__file__).parent / "static" / "index.html"
 
@@ -58,6 +58,8 @@ class World:
         return np.array([0.55 * math.cos(yaw), 0.55 * math.sin(yaw), 0.30])
 
     def _run(self) -> None:
+        from .sim import SimRobot, hero_camera
+
         robot = SimRobot()
         tick = 0
         next_time = time.perf_counter()
@@ -83,6 +85,62 @@ class World:
         robot.close()
 
 
+def add_routes(app: FastAPI, companion: Companion, world: World | None = None, on_say=None) -> None:
+    """Chat, expression and settings endpoints. ``world`` is None on a real robot."""
+    c = companion
+
+    @app.get("/state")
+    def state():
+        data = {
+            "simulated": world is not None,
+            "controller": c.controller_name,
+            "controllers": {k: v.label for k, v in CONTROLLERS.items()},
+            "focus": c.focus,
+            "expression": c.animator.current,
+            "expressions": list(EXPRESSIONS),
+            "online": c.brain.online,
+            "transcript": list(c.transcript),
+        }
+        if world is not None:
+            data |= {
+                "latency_ms": c.latency * 1000,
+                "walking": world.walking,
+                "person_yaw": world.person_yaw,
+                "error_deg": world.error_deg,
+            }
+        return data
+
+    @app.post("/chat")
+    def chat(body: Chat):
+        reply = c.hear(body.text)
+        if on_say:
+            on_say(reply.say)
+        return reply.__dict__
+
+    @app.post("/express")
+    def express(body: Name):
+        with c.lock:
+            if not c.animator.play(body.name):
+                raise HTTPException(404, "unknown expression")
+        return {"ok": True}
+
+    @app.post("/settings")
+    def settings(body: Settings):
+        if body.controller is not None:
+            if body.controller not in CONTROLLERS:
+                raise HTTPException(404, "unknown controller")
+            c.set_controller(body.controller)
+        if world is None:
+            return {"ok": True}  # latency and the visitor exist only in simulation
+        if body.latency_ms is not None:
+            c.latency = body.latency_ms / 1000
+        if body.walking is not None:
+            world.walking = body.walking
+        if body.person_yaw is not None:
+            world.walking, world.person_yaw = False, body.person_yaw
+        return {"ok": True}
+
+
 def create_app(world: World | None = None) -> FastAPI:
     world = world or World()
 
@@ -101,48 +159,7 @@ def create_app(world: World | None = None) -> FastAPI:
     def page():
         return FileResponse(PAGE)
 
-    @app.get("/state")
-    def state():
-        c = world.companion
-        return {
-            "controller": c.controller_name,
-            "controllers": {k: v.label for k, v in CONTROLLERS.items()},
-            "latency_ms": c.latency * 1000,
-            "walking": world.walking,
-            "person_yaw": world.person_yaw,
-            "error_deg": world.error_deg,
-            "focus": c.focus,
-            "expression": c.animator.current,
-            "expressions": list(EXPRESSIONS),
-            "online": c.brain.online,
-            "transcript": list(c.transcript),
-        }
-
-    @app.post("/chat")
-    def chat(body: Chat):
-        return world.companion.hear(body.text).__dict__
-
-    @app.post("/express")
-    def express(body: Name):
-        with world.companion.lock:
-            if not world.companion.animator.play(body.name):
-                raise HTTPException(404, "unknown expression")
-        return {"ok": True}
-
-    @app.post("/settings")
-    def settings(body: Settings):
-        c = world.companion
-        if body.controller is not None:
-            if body.controller not in CONTROLLERS:
-                raise HTTPException(404, "unknown controller")
-            c.set_controller(body.controller)
-        if body.latency_ms is not None:
-            c.latency = body.latency_ms / 1000
-        if body.walking is not None:
-            world.walking = body.walking
-        if body.person_yaw is not None:
-            world.walking, world.person_yaw = False, body.person_yaw
-        return {"ok": True}
+    add_routes(app, world.companion, world)
 
     @app.get("/video")
     def video():

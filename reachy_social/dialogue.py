@@ -76,7 +76,8 @@ def find_object(text: str) -> str | None:
 
 
 class Brain:
-    def __init__(self, client=None, model: str | None = None, seed: int | None = None):
+    def __init__(self, client=None, model: str | None = None, seed: int | None = None, objects: bool = True):
+        self.objects = objects  # True only where the simulated desk props exist
         self.memory = Memory()
         self.rng = random.Random(seed)
         self.secret: str | None = None  # object chosen in the guessing game
@@ -118,6 +119,12 @@ class Brain:
 
         name = f" {self.memory.name}" if self.memory.name else ""
         target = find_object(t)
+
+        if not self.objects and (target or has("guessing game", "play a game", "what do you see", "look around",
+                                                "what's on the desk", "what is on the desk")):
+            if self.client is not None:
+                return None  # Gemini can answer from the camera frame
+            return Reply("I can't recognise things on your desk yet. Try asking me to dance.", "no_idea", "you")
 
         if self.secret:
             if has("give up", "stop", "quit"):
@@ -195,7 +202,7 @@ class Brain:
         prompt = (
             "You are Reachy, a small desk robot. Be warm and brief (at most two sentences). "
             "Never claim to do something you cannot: you can only talk, move your head and antennas, "
-            f"and look at: {', '.join(LAYOUT)}, or the person ('you').\n"
+            f"and look at: {', '.join(LAYOUT) + ', or ' if self.objects else ''}the person ('you').\n"
             f"Expressions: {', '.join(EXPRESSIONS)}.\n"
             'Answer as JSON: {"say": str, "expression": str, "look_at": str or null}.\n'
             f"Known about the person: name={self.memory.name}, likes={self.memory.likes}\n"
@@ -219,5 +226,5 @@ class Brain:
         return Reply(
             say=str(data["say"])[:400],
             expression=expression if expression in EXPRESSIONS else "nod",
-            look_at=look_at if look_at in LAYOUT or look_at == "you" else "you",
+            look_at=look_at if (self.objects and look_at in LAYOUT) else "you",
         )

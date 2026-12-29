@@ -9,9 +9,9 @@ import time
 import numpy as np
 
 from .companion import Companion
+from .dialogue import Brain
 from .perception import FaceDetector
-from .pose import Pose
-from .sim import CONTROL_DT
+from .pose import CONTROL_DT, Pose
 from .speech import Speaker, listen_forever
 
 log = logging.getLogger(__name__)
@@ -30,10 +30,28 @@ def send(mini, pose: Pose) -> None:
     )
 
 
-def run(mini, stop: threading.Event, companion: Companion | None = None, voice: bool = True) -> None:
-    companion = companion or Companion()
+def ease_to_neutral(mini) -> None:
+    """A smooth move to neutral. Never fatal: a cold start can exceed the SDK's short timeout."""
+    try:
+        ease_to_neutral(mini)
+    except Exception as error:  # noqa: BLE001 - the control loop works without this move
+        log.warning("Could not ease to the neutral pose: %s", error, exc_info=True)
+
+
+def companion_for_robot() -> Companion:
+    return Companion(Brain(objects=False))
+
+
+def run(
+    mini,
+    stop: threading.Event,
+    companion: Companion | None = None,
+    voice: bool = True,
+    speaker: Speaker | None = None,
+) -> None:
+    companion = companion or companion_for_robot()
     companion.latency = 0.0  # real detections carry their own delay
-    speaker = Speaker()
+    speaker = speaker or Speaker()
 
     def see():
         detector = FaceDetector()
@@ -50,13 +68,13 @@ def run(mini, stop: threading.Event, companion: Companion | None = None, voice: 
         frame = mini.media.get_frame()
         speaker.speak(companion.hear(text, frame).say)
 
+    ease_to_neutral(mini)  # before the camera thread, so nothing competes with the move
     threading.Thread(target=see, daemon=True).start()
     if voice:
         threading.Thread(target=listen_forever, args=(heard, speaker, stop), daemon=True).start()
 
-    mini.goto_target(head=Pose().head_matrix(), antennas=[0.0, 0.0], duration=1.0)
     while not stop.is_set():
         started = time.perf_counter()
         send(mini, companion.tick(measured_gaze(mini)))
         time.sleep(max(0.0, CONTROL_DT - (time.perf_counter() - started)))
-    mini.goto_target(head=Pose().head_matrix(), antennas=[0.0, 0.0], duration=1.0)
+    ease_to_neutral(mini)

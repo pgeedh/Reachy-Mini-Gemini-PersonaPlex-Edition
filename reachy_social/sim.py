@@ -6,10 +6,8 @@ import mujoco
 import numpy as np
 from reachy_mini.kinematics.analytical_kinematics import AnalyticalKinematics
 
-from .pose import Pose
+from .pose import CONTROL_DT, Pose
 from .scene import build_model
-
-CONTROL_DT = 0.02  # 50 Hz, the rate the real daemon uses
 
 
 class SimRobot:

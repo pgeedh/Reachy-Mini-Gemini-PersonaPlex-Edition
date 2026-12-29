@@ -9,10 +9,13 @@ from __future__ import annotations
 import json
 from functools import lru_cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-import mujoco
 import numpy as np
 import reachy_mini
+
+if TYPE_CHECKING:
+    import mujoco
 
 ASSETS = Path(__file__).parent / "assets"
 ROBOT_MJCF = Path(reachy_mini.__file__).parent / "descriptions/reachy_mini/mjcf"
@@ -45,6 +48,8 @@ def object_position(name: str) -> np.ndarray:
 
 
 def _add_prop(spec, name: str, pos, scale: float, yaw: float) -> None:
+    import mujoco
+
     body = spec.worldbody.add_body(name=f"prop_{name}", pos=pos)
     half = np.deg2rad(yaw) / 2
     body.quat = [np.cos(half), 0, 0, np.sin(half)]
@@ -71,6 +76,8 @@ def _add_prop(spec, name: str, pos, scale: float, yaw: float) -> None:
 
 def build_model(furnished: bool = True) -> mujoco.MjModel:
     """Compile the robot model, with the desk scene unless ``furnished`` is False."""
+    import mujoco
+
     spec = mujoco.MjSpec.from_file(str(ROBOT_MJCF / "reachy_mini.xml"))
     # The robot's own mesh paths are relative to its asset folder. Make them
     # absolute so that our prop files can live somewhere else.

@@ -10,9 +10,8 @@ import numpy as np
 from .dialogue import Brain, Reply
 from .gaze import CONTROLLERS
 from .motion import Animator
-from .pose import Pose
+from .pose import CONTROL_DT, Pose
 from .scene import HEAD_HEIGHT, object_position
-from .sim import CONTROL_DT
 
 FOV = np.array([35.0, 25.0])
 

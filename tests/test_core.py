@@ -177,3 +177,37 @@ def test_web_dashboard_api():
     assert client.post("/settings", json={"latency_ms": 1e9}).status_code == 422
     assert client.post("/express", json={"name": "nope"}).status_code == 404
     assert client.get("/state", headers={"host": "evil.example"}).status_code == 400
+
+
+def test_real_robot_never_points_at_simulated_props():
+    brain = Brain(objects=False)
+    brain.client = None
+    for text in ("find the dinosaur", "let's play a guessing game", "what do you see"):
+        assert brain.respond(text).look_at == "you"
+    assert brain.secret is None
+
+
+def test_robot_settings_page_api():
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from reachy_social.web import add_routes
+
+    spoken = []
+    app = FastAPI()
+    add_routes(app, Companion(Brain(objects=False), seed=0), on_say=spoken.append)
+    client = TestClient(app)
+    assert client.get("/state").json()["simulated"] is False
+    client.post("/chat", json={"text": "hello"})
+    assert spoken
+    assert client.post("/settings", json={"latency_ms": 400}).status_code == 200
+
+
+def test_a_slow_startup_move_does_not_crash_the_app():
+    from reachy_social import robot
+
+    class SlowMini:
+        def goto_target(self, **_):
+            raise TimeoutError("Task did not complete in time.")
+
+    robot.ease_to_neutral(SlowMini())

@@ -11,7 +11,7 @@ license = { file = "LICENSE" }
 requires-python = ">=3.10"
 keywords = ["reachy-mini-app", "social-robotics", "mujoco", "gaze"]
 dependencies = [
-    "reachy-mini[mujoco]>=1.16,<2",
+    "reachy-mini>=1.16,<2",
     "fastapi",
     "uvicorn",
     "numpy",
@@ -21,17 +21,18 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+sim = ["reachy-mini[mujoco]>=1.16,<2"]
 llm = ["google-genai"]
 voice = ["SpeechRecognition", "PyAudio"]
-research = ["matplotlib"]
+research = ["reachy-mini[mujoco]", "matplotlib"]
 assets = ["trimesh", "fast-simplification", "scipy"]
-dev = ["pytest", "httpx", "ruff"]
+dev = ["reachy-mini[mujoco]", "pytest", "httpx", "ruff"]
 
 [project.scripts]
 reachy-social = "reachy_social.__main__:main"
 
 [project.entry-points."reachy_mini_apps"]
-reachy_mini_social_gaze = "reachy_social.app:ReachySocialGaze"
+reachy-mini-social-gaze = "reachy_social.main:ReachySocial"
 
 [tool.setuptools.packages.find]
 include = ["reachy_social*"]

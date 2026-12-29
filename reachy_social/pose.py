@@ -6,6 +6,8 @@ from dataclasses import astuple, dataclass
 
 import numpy as np
 
+CONTROL_DT = 0.02  # s: 50 Hz, the rate the real daemon uses
+
 # Conservative limits for the real robot, in degrees and metres.
 LIMITS = {
     "yaw": (-80, 80),

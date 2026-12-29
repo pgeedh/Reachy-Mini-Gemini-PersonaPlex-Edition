@@ -23,24 +23,24 @@
 </style>
 <main>
   <div>
-    <section><h1>Reachy social gaze</h1><img src="/video" alt="Live view of the simulated robot"></section>
+    <section><h1>Reachy social gaze</h1><img id="view" hidden alt="Live view of the simulated robot"></section>
     <section><h2>Expressions</h2><div class="chips" id="expressions"></div></section>
   </div>
   <div>
     <section>
-      <h2>Latency playground</h2>
-      <div><span class="big" id="error">0</span>° average gaze error</div>
+      <h2>Gaze</h2>
+      <div class="sim" hidden><span class="big" id="error">0</span>° average gaze error</div>
       <label for="controller">Gaze controller</label><select id="controller"></select>
-      <label for="latency">Perception latency: <output id="latencyOut"></output> ms</label>
+      <div class="sim" hidden><label for="latency">Perception latency: <output id="latencyOut"></output> ms</label>
       <input type="range" id="latency" min="0" max="1600" step="50">
       <label for="person">Move the visitor (orange ball)</label>
       <input type="range" id="person" min="-45" max="45" step="1">
-      <p><button id="walk">Let the visitor walk</button></p>
+      <p><button id="walk">Let the visitor walk</button></p></div>
     </section>
     <section>
       <h2>Talk to Reachy <span id="mode"></span></h2>
       <div id="log" aria-live="polite"></div>
-      <form id="chat"><input id="text" maxlength="500" autocomplete="off" placeholder="hello, find the dinosaur, play a game"><button>Send</button></form>
+      <form id="chat"><input id="text" maxlength="500" autocomplete="off" placeholder="hello, my name is Sam, dance"><button>Send</button></form>
     </section>
   </div>
 </main>
@@ -59,13 +59,21 @@ async function refresh() {
       b.onclick = () => post("/express", {name});
       $("expressions").append(b);
     }
-    $("latency").value = s.latency_ms;
+    if (s.simulated) {
+      $("latency").value = s.latency_ms;
+      $("view").src = "/video";
+      $("view").hidden = false;
+      $("text").placeholder = "hello, find the dinosaur, play a game";
+      document.querySelectorAll(".sim").forEach(e => e.hidden = false);
+    }
     built = true;
   }
-  $("error").textContent = s.error_deg.toFixed(1);
   $("controller").value = s.controller;
-  $("latencyOut").textContent = $("latency").value;
-  if (s.walking) $("person").value = s.person_yaw;
+  if (s.simulated) {
+    $("error").textContent = s.error_deg.toFixed(1);
+    $("latencyOut").textContent = $("latency").value;
+    if (s.walking) $("person").value = s.person_yaw;
+  }
   $("mode").textContent = s.online ? "(Gemini)" : "(offline)";
   const key = JSON.stringify(s.transcript);
   if (key !== shown) {
