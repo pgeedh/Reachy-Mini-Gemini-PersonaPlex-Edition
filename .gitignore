@@ -1,18 +1,13 @@
-# Virtual Environment
+.venv/
 venv/
 __pycache__/
 *.pyc
-.ipynb_checkpoints/
-
-# Logs
+*.egg-info/
+build/
+dist/
 *.log
-
-# Environment
 .env
-
-# Dashboard Build
-dashboard/.next/
-dashboard/node_modules/
-
-# OS
 .DS_Store
+.pytest_cache/
+.ruff_cache/
+research/results-quick/

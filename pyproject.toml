@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reachy-mini-social-gaze"
+version = "2.0.0"
+description = "Social gaze under perception latency: a simulation study and companion app for Reachy Mini"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+keywords = ["reachy-mini-app", "social-robotics", "mujoco", "gaze"]
+dependencies = [
+    "reachy-mini[mujoco]>=1.16,<2",
+    "fastapi",
+    "uvicorn",
+    "numpy",
+    "pillow",
+    "python-dotenv",
+    "opencv-python-headless>=4.8,<5",  # 5.x drops the bundled Haar cascades
+]
+
+[project.optional-dependencies]
+llm = ["google-genai"]
+voice = ["SpeechRecognition", "PyAudio"]
+research = ["matplotlib"]
+assets = ["trimesh", "fast-simplification", "scipy"]
+dev = ["pytest", "httpx", "ruff"]
+
+[project.scripts]
+reachy-social = "reachy_social.__main__:main"
+
+[project.entry-points."reachy_mini_apps"]
+reachy_mini_social_gaze = "reachy_social.app:ReachySocialGaze"
+
+[tool.setuptools.packages.find]
+include = ["reachy_social*"]
+
+[tool.setuptools.package-data]
+reachy_social = ["assets/*", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+extend-exclude = [".venv"]

@@ -1,0 +1,23 @@
+name: CI
+on:
+  push:
+    branches: [main, v2]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      MUJOCO_GL: egl
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: System libraries
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libportaudio2 libpulse0 libcairo2-dev libgirepository1.0-dev gir1.2-gstreamer-1.0 gir1.2-gst-plugins-base-1.0 gir1.2-gst-plugins-bad-1.0 gstreamer1.0-plugins-base
+      - run: pip install -e ".[dev,llm,research]"
+      - run: ruff check .
+      - run: pytest -q
+      - run: python research/benchmark.py --quick --out /tmp/quick

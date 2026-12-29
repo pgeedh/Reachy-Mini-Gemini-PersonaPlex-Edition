@@ -1,0 +1,124 @@
+{
+  "table": {
+    "parts": [
+      "table_0"
+    ],
+    "size": [
+      0.7962,
+      0.7962,
+      0.746
+    ],
+    "source": "https://polyhaven.com/a/round_wooden_table_02",
+    "license": "CC0-1.0"
+  },
+  "apple": {
+    "parts": [
+      "apple_0"
+    ],
+    "size": [
+      0.0976,
+      0.0959,
+      0.0854
+    ],
+    "source": "https://polyhaven.com/a/food_apple_01",
+    "license": "CC0-1.0"
+  },
+  "banana": {
+    "parts": [
+      "banana_0"
+    ],
+    "size": [
+      0.6,
+      0.2441,
+      0.1788
+    ],
+    "source": "https://polyhaven.com/a/bananas",
+    "license": "CC0-1.0"
+  },
+  "croissant": {
+    "parts": [
+      "croissant_0"
+    ],
+    "size": [
+      0.2,
+      0.0755,
+      0.062
+    ],
+    "source": "https://polyhaven.com/a/croissant",
+    "license": "CC0-1.0"
+  },
+  "duck": {
+    "parts": [
+      "duck_0"
+    ],
+    "size": [
+      0.2135,
+      0.3,
+      0.2855
+    ],
+    "source": "https://polyhaven.com/a/rubber_duck_toy",
+    "license": "CC0-1.0"
+  },
+  "plant": {
+    "parts": [
+      "plant_0"
+    ],
+    "size": [
+      0.1679,
+      0.1848,
+      0.2675
+    ],
+    "source": "https://polyhaven.com/a/potted_plant_04",
+    "license": "CC0-1.0"
+  },
+  "lamp": {
+    "parts": [
+      "lamp_0",
+      "lamp_1"
+    ],
+    "size": [
+      0.2017,
+      0.6139,
+      0.8926
+    ],
+    "source": "https://polyhaven.com/a/desk_lamp_arm_01",
+    "license": "CC0-1.0"
+  },
+  "clock": {
+    "parts": [
+      "clock_0"
+    ],
+    "size": [
+      0.1317,
+      0.0622,
+      0.1742
+    ],
+    "source": "https://polyhaven.com/a/alarm_clock_01",
+    "license": "CC0-1.0"
+  },
+  "books": {
+    "parts": [
+      "books_0",
+      "books_1"
+    ],
+    "size": [
+      0.5513,
+      0.1631,
+      0.2374
+    ],
+    "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+    "license": "CC0-1.0"
+  },
+  "dinosaur": {
+    "parts": [
+      "dinosaur_0"
+    ],
+    "size": [
+      0.0673,
+      0.2229,
+      0.1184
+    ],
+    "source": "https://github.com/kevinzakka/mujoco_scanned_objects/tree/main/models/Schleich_Allosaurus",
+    "license": "CC-BY-4.0 (Google Scanned Objects, Google Research)"
+  }
+}

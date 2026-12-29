@@ -1,88 +1,97 @@
-# 🦖 Reachy-Mini: Gemini & PersonaPlex Edition
+# Reachy Mini Social Gaze
 
-Reachy-Mini is an interactive AI companion system built on the **PersonaPlex** philosophy of warm, empathetic, and kind robot-human interaction. This repository provides a full-stack integration of **Gemini 1.5 Robotics VLA** for physical-visual reasoning and **NVIDIA PersonaPlex-7B** for high-fidelity conversational empathy.
+How much perception latency can a robot's gaze tolerate? A reproducible MuJoCo study, plus a companion app
+that uses the answer, for [Reachy Mini](https://github.com/pollen-robotics/reachy_mini).
 
----
+![The simulated desk](docs/media/scene.png)
 
-## 🌟 Key Features
+![400 ms latency, two controllers](docs/media/latency.gif)
 
-*   **Dual-Tier Intelligence**:
-    *   **Primary (Gemini VLA)**: Real-time visual context awareness (detects tabletop items like T-Rex toys, fruits, etc.) and sophisticated reasoning.
-    *   **Fallback (NVIDIA PersonaPlex)**: High-empathy conversation engine that maintains a persistent "kind" character even when global APIs are limited.
-*   **PersonaPlex Physicality**: 15+ scripted physical expressions (Thinking tilts, Playful shimmies, Shy peeks) that mirror conversational sentiment.
-*   **Zero-Lag Interaction**: High-speed processing loops for vision, hearing, and actuation.
-*   **Voice-First Interface**: Multi-variant wake-word activation ("Hello Reachy", "Jarvis", "Tadashi").
+## What we found
 
----
+| Situation | Best of the controllers tested |
+|---|---|
+| Person moving smoothly, 50 to 400 ms latency | Kalman prediction |
+| Person moving suddenly, up to 800 ms | Pose-stamping |
+| Slow (3 Hz) or noisy detector | Pose-stamping or naive; prediction gets much worse |
+| Smooth motion, 800 ms or more | None beats standing still |
 
-## 🛠 Prerequisites
+Simulation only, with a modelled detector and no user study. Method, numbers and limits are in the
+[report](docs/REPORT.md).
 
-*   **Hardware**: Reachy-Mini Robot (or MuJoCo Simulation instance).
-*   **OS**: macOS (recommended for high-fidelity `afplay` voice) or Linux.
-*   **Python**: 3.11+
-*   **API Keys**:
-    *   `GEMINI_API_KEY`: Google AI Studio.
-    *   `HF_TOKEN`: Hugging Face token with access to `nvidia/personaplex-7b-v1`.
+## Quick start
 
----
-
-## 🚀 Quick Start
-
-### 1. Installation
-Clone the repository and install dependencies:
+No robot and no API key needed. Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/pgeedh/Reachy-Mini.git
-cd Reachy-Mini
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
+git clone https://github.com/pgeedh/Reachy-Mini-Gemini-PersonaPlex-Edition.git reachy-mini-social-gaze
+cd reachy-mini-social-gaze
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e .
+reachy-social web        # open http://127.0.0.1:8080
 ```
 
-### 2. Configuration
-Create a `.env` file in the root directory:
+In the dashboard you can talk to the robot, trigger expressions, move the visitor, and change the latency
+and controller while watching the gaze error. On a headless Linux machine set `MUJOCO_GL=egl`.
 
-```env
-GEMINI_API_KEY=your_gemini_key
-HF_TOKEN=your_huggingface_token
-```
+## Talking to it
 
-### 3. Launching the System
-Use the professional Super-Launch script to start both the simulation and the AI brain:
+![An interaction](docs/media/interaction.gif)
+
+Works offline:
+
+| Say | Reachy |
+|---|---|
+| "hello", "my name is Sam", "what's my name?" | greets you and remembers |
+| "find the dinosaur", "where is the duck?" | looks at it |
+| "let's play a guessing game" | picks an object and gives it away with its gaze |
+| "dance", "tell me a joke", "good night", "wake up" | does that |
+| "I had a bad day", "good news" | responds with matching body language |
+| "what is 6 x 7" | answers |
+
+There are 18 expressions, blended on top of the gaze so the robot can nod without looking away, with idle
+breathing and antenna flicks. For open-ended chat, `pip install -e ".[llm]"` and set `GEMINI_API_KEY`
+(see `.env.example`). Your text, and camera frames on a real robot, are then sent to Google.
+
+`reachy-social chat` runs the conversation in the terminal without the simulator.
+
+## On a real robot
 
 ```bash
-./super_launch.sh
+pip install -e ".[voice]"
+reachy-social robot      # add --no-voice to disable the microphone
 ```
 
----
+It follows the largest face, using pose-stamping by default. Voice input sends audio to Google's web speech
+service. This path has been tested against the official daemon in simulation, **not on physical hardware**,
+and the camera field of view in `perception.py` is approximate. Keep the area around the robot clear.
 
-## 🧠 Brain Architecture (PersonaPlex)
+## Reproduce the study
 
-Reachy's brain is designed to never break character. 
+```bash
+pip install -e ".[research]"
+python research/benchmark.py && python research/analyze.py
+```
 
-1.  **Vision Phase**: Reachy captures a frame from his eyes and analyzes face proximity.
-2.  **Listening Phase**: Reachy uses Google Speech-to-Text with phonetic wake-word matching to catch commands even in noisy environments.
-3.  **Synthesis Phase**: Reachy merges visual descriptors ("I see your green T-Rex!") with user text.
-4.  **Fallback Phase**: If the Gemini API hits a quota limit, the `InferenceClient` immediately switches to **nvidia/personaplex-7b-v1** to ensure the conversation stays warm and fluid.
+## Layout
 
----
+| Path | Contents |
+|---|---|
+| `reachy_social/` | scene, simulator, gaze controllers, expressions, dialogue, web and robot front ends |
+| `research/` | benchmark, analysis, raw trial data and figures |
+| `docs/REPORT.md` | the write-up |
+| `tools/fetch_assets.py` | rebuilds the 3D props from their sources |
+| `tests/` | `pip install -e ".[dev,llm]" && pytest` |
 
-## 📜 Licenses
+## Upgrading from 1.x
 
-*   **Software**: MIT License
-*   **AI Model (PersonaPlex)**: [NVIDIA Open Model License](NVIDIA_LICENSE.md)
+2.0 is a rewrite. The `empath/` and `reachy_mini_empath/` packages and the launch scripts are replaced by
+`reachy_social` and the `reachy-social` command. The "PersonaPlex" name was dropped: the old code did not run
+the PersonaPlex-7B model. See the [release notes](docs/release-notes/v2.0.0.md).
 
----
+## Credits and licences
 
-## 🤖 Manual Control & API
+Code: MIT ([LICENSE](LICENSE)). 3D props: see [ASSETS.md](ASSETS.md). The robot model is loaded from the
+`reachy_mini` package by Pollen Robotics under its own licence.
 
-The system exposes a FastAPI backend at `http://localhost:8080`:
-
-*   `GET /status`: Check connection and brain health.
-*   `GET /video_feed`: Real-time annotated stream of what Reachy sees.
-*   `POST /chat`: Manually send text inputs to the brain.
-
----
-
-*“Hardcoded by Pruthvi Geedh”*
-Designed for connection, one nod at a time.
+Built by Pruthvi Geedh.
