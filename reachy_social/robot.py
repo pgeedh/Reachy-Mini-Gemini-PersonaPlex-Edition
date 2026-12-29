@@ -33,9 +33,9 @@ def send(mini, pose: Pose) -> None:
 def ease_to_neutral(mini) -> None:
     """A smooth move to neutral. Never fatal: a cold start can exceed the SDK's short timeout."""
     try:
-        ease_to_neutral(mini)
+        mini.goto_target(head=Pose().head_matrix(), antennas=[0.0, 0.0], duration=1.0)
     except Exception as error:  # noqa: BLE001 - the control loop works without this move
-        log.warning("Could not ease to the neutral pose: %s", error, exc_info=True)
+        log.warning("Could not ease to the neutral pose: %s", error)
 
 
 def companion_for_robot() -> Companion:

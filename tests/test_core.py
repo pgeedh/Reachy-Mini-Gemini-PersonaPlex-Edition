@@ -206,8 +206,12 @@ def test_robot_settings_page_api():
 def test_a_slow_startup_move_does_not_crash_the_app():
     from reachy_social import robot
 
+    calls = []
+
     class SlowMini:
-        def goto_target(self, **_):
+        def goto_target(self, **kwargs):
+            calls.append(kwargs)
             raise TimeoutError("Task did not complete in time.")
 
     robot.ease_to_neutral(SlowMini())
+    assert len(calls) == 1  # the move was really attempted
