@@ -19,6 +19,32 @@ that uses the answer, for [Reachy Mini](https://github.com/pollen-robotics/reach
 Simulation only, with a modelled detector and no user study. Method, numbers and limits are in the
 [report](docs/REPORT.md).
 
+## How it works
+
+One loop runs 50 times a second. The same code drives the simulator and the robot.
+
+```mermaid
+flowchart TD
+    person(["Person"]) --> detect["Detector<br/>sim: modelled, 10 Hz with noise<br/>robot: camera + face detection"]
+    detect -- "offset from view centre,<br/>arrives late" --> gaze["Gaze controller<br/>looks up where the head was<br/>when the frame was taken"]
+
+    words(["Speech or text"]) --> brain["Dialogue<br/>offline rules, optional Gemini"]
+    brain -- "reply" --> voice(["Voice or chat"])
+    brain -- "look at an object" --> gaze
+    brain -- "expression" --> anim["Animator<br/>gaze + expression + breathing"]
+
+    gaze -- "head yaw and pitch" --> anim
+    anim -- "safety limits" --> pose["Head, antenna and body pose"]
+    pose --> sim["Simulator<br/>official IK + MuJoCo"]
+    pose --> real["Reachy Mini<br/>SDK / daemon"]
+    sim -. "measured head pose" .-> gaze
+    real -. "measured head pose" .-> gaze
+```
+
+The dotted feedback is what makes latency manageable: a detection describes the past, so the controller
+adds its offset to where the head pointed **then**, not where it points now. The prediction controller goes
+one step further and estimates where the person has moved since.
+
 ## Quick start
 
 No robot and no API key needed. Python 3.10 or newer.
