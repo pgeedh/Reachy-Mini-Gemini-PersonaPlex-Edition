@@ -12,13 +12,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import numpy as np
-import reachy_mini
 
 if TYPE_CHECKING:
     import mujoco
 
 ASSETS = Path(__file__).parent / "assets"
-ROBOT_MJCF = Path(reachy_mini.__file__).parent / "descriptions/reachy_mini/mjcf"
 
 # name -> (x, y, scale, yaw in degrees). The robot sits at the origin facing +x.
 LAYOUT = {
@@ -77,13 +75,15 @@ def _add_prop(spec, name: str, pos, scale: float, yaw: float) -> None:
 def build_model(furnished: bool = True) -> mujoco.MjModel:
     """Compile the robot model, with the desk scene unless ``furnished`` is False."""
     import mujoco
+    import reachy_mini
 
-    spec = mujoco.MjSpec.from_file(str(ROBOT_MJCF / "reachy_mini.xml"))
+    robot_mjcf = Path(reachy_mini.__file__).parent / "descriptions/reachy_mini/mjcf"
+    spec = mujoco.MjSpec.from_file(str(robot_mjcf / "reachy_mini.xml"))
     # The robot's own mesh paths are relative to its asset folder. Make them
     # absolute so that our prop files can live somewhere else.
     for mesh in spec.meshes:
         if mesh.file:
-            mesh.file = str(ROBOT_MJCF / "assets" / mesh.file)
+            mesh.file = str(robot_mjcf / "assets" / mesh.file)
     spec.meshdir = ""
     spec.visual.global_.offwidth = 1920
     spec.visual.global_.offheight = 1080

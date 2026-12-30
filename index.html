@@ -5,17 +5,72 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reachy Mini Social Gaze</title>
   <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+  <script type="module" src="web/app.js"></script>
 </head>
 <body>
 <main>
-  <h1>Reachy Mini Social Gaze</h1>
-  <p class="tag">A face-following desk companion, built on a study of gaze under camera latency.</p>
-  <img src="docs/media/scene.png" alt="Reachy Mini on a desk in the simulator">
-  <p>Install it from the Reachy Mini dashboard. It follows your face; its settings page lets you chat,
-  play 18 expressions and switch gaze controller. No API key needed.</p>
-  <img src="docs/media/interaction.gif" alt="Simulated conversation with the robot">
-  <p>Tested against the Reachy Mini daemon in simulation, not yet on a physical robot.</p>
-  <p><a href="https://github.com/pgeedh/Reachy-Mini-Gemini-PersonaPlex-Edition">Code, simulator and report</a></p>
+  <header>
+    <h1>Reachy Mini Social Gaze</h1>
+    <p>Play with the robot right here. Talk to it, move the orange ball (that's you), and slow its eyes down.</p>
+  </header>
+
+  <div class="layout">
+    <div>
+      <div class="stage">
+        <canvas id="view" aria-label="3D view of Reachy Mini on a desk. Drag to orbit, scroll to zoom."></canvas>
+        <div id="status" role="status">Loading…</div>
+      </div>
+      <div class="row">
+        <label for="person">Where you are</label>
+        <input type="range" id="person" min="-45" max="45" step="1" value="0" disabled>
+        <button id="walk" disabled>Walk</button>
+      </div>
+      <section><h2>Expressions</h2><div class="chips" id="expressions"></div></section>
+    </div>
+
+    <div>
+      <section>
+        <h2>Talk to Reachy</h2>
+        <div id="log" aria-live="polite"></div>
+        <form id="chat">
+          <input id="text" maxlength="500" autocomplete="off" placeholder="my name is Sam" disabled>
+          <button disabled>Send</button>
+        </form>
+        <div class="chips">
+          <button data-say="find the dinosaur" disabled>find the dinosaur</button>
+          <button data-say="let's play a guessing game" disabled>guessing game</button>
+          <button data-say="is it the duck?" disabled>is it the duck?</button>
+          <button data-say="tell me a joke" disabled>joke</button>
+          <button data-say="dance" disabled>dance</button>
+          <button data-say="I had a bad day" disabled>bad day</button>
+          <button data-say="go to sleep" disabled>sleep</button>
+          <button data-say="wake up" disabled>wake up</button>
+        </div>
+        <label class="check"><input type="checkbox" id="speak"> Speak replies aloud</label>
+      </section>
+      <section>
+        <h2>Slow its eyes down</h2>
+        <label for="latency">Camera delay: <output id="latencyOut">200</output> ms</label>
+        <input type="range" id="latency" min="0" max="1600" step="50" value="200" disabled>
+        <label for="controller">How it copes</label>
+        <select id="controller" disabled></select>
+        <p class="note">Try 400 ms, let the ball walk, and switch between pose-stamped and prediction.</p>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <p><b>Have a Reachy Mini?</b> Install this app from the Reachy Mini dashboard.</p>
+    <p class="note">This page runs the app's real dialogue, gaze and expression code, with simplified motors and
+    3D models instead of physics. Nothing you type leaves your browser.
+    <a href="https://github.com/pgeedh/Reachy-Mini-Gemini-PersonaPlex-Edition" target="_blank" rel="noopener">Code and study</a> ·
+    Robot model © Pollen Robotics ·
+    <a href="https://github.com/pgeedh/Reachy-Mini-Gemini-PersonaPlex-Edition/blob/main/ASSETS.md" target="_blank" rel="noopener">Prop credits</a></p>
+  </footer>
 </main>
 </body>
 </html>

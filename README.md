@@ -15,6 +15,8 @@ tags:
 A [Reachy Mini](https://github.com/pollen-robotics/reachy_mini) app: the robot follows your face, chats,
 remembers your name and reacts with 18 expressions. No API key needed.
 
+**[Play with it in your browser](https://huggingface.co/spaces/PruthviGeedh/reachy-mini-social-gaze)**, no robot needed.
+
 ![An interaction](docs/media/interaction.gif)
 
 ## Install on your robot
@@ -129,6 +131,7 @@ python research/benchmark.py && python research/analyze.py
 | `research/` | benchmark, analysis, raw trial data and figures |
 | `docs/REPORT.md` | the write-up |
 | `tools/fetch_assets.py` | rebuilds the 3D props from their sources |
+| `index.html`, `web/` | the browser playground on the Space; rebuild its 3D files with `tools/export_web.py` |
 | `tests/` | `pip install -e ".[dev,llm]" && pytest` |
 
 ## Upgrading from 1.x

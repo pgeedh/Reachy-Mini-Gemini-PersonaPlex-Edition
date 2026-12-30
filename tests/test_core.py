@@ -215,3 +215,16 @@ def test_a_slow_startup_move_does_not_crash_the_app():
 
     robot.ease_to_neutral(SlowMini())
     assert len(calls) == 1  # the move was really attempted
+
+
+@pytest.mark.parametrize("side", [34, -34])
+def test_web_playground_turns_to_a_visitor_who_jumps(side):
+    import json
+
+    from reachy_social.browser import Playground
+
+    playground = Playground(seed=0)
+    for yaw in (-side, side):
+        for _ in range(150):
+            pose = json.loads(playground.step(yaw))
+    assert pose["yaw"] == pytest.approx(side, abs=4)

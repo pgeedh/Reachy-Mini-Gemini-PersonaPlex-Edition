@@ -1,5 +1,22 @@
-body { margin: 0; background: #14120f; color: #f2ede6; font: 16px/1.6 system-ui, sans-serif; }
-main { max-width: 860px; margin: auto; padding: 32px 20px; }
-h1 { margin: 0 0 4px; } p.tag { color: #a49a8d; margin-top: 0; }
-img { width: 100%; border-radius: 12px; margin: 12px 0; }
-a { color: #ff8c33; }
+:root { color-scheme: dark; --bg:#14120f; --card:#1f1c18; --line:#35302a; --text:#f2ede6; --dim:#a49a8d; --accent:#ff8c33; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+main { max-width: 1200px; margin: auto; padding: 16px; }
+h1 { margin: 0; font-size: 22px; } header p { margin: 2px 0 14px; color: var(--dim); }
+h2 { font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; margin: 0 0 8px; }
+.layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.stage { position: relative; }
+canvas { width: 100%; aspect-ratio: 4 / 3; display: block; border-radius: 14px; background: #d9d4cc; touch-action: none; }
+#status { position: absolute; inset: auto 12px 12px; padding: 8px 12px; border-radius: 8px; background: rgba(20,18,15,.82); }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+button, input, select { font: inherit; color: var(--text); background: #2a2621; border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; }
+button { cursor: pointer; } button:hover:enabled { border-color: var(--accent); } :disabled { opacity: .5; cursor: default; }
+input[type=range] { width: 100%; padding: 0; accent-color: var(--accent); }
+select { width: 100%; }
+.row { display: flex; gap: 10px; align-items: center; margin: 10px 0 14px; } .row label { white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+#log { height: 190px; overflow: auto; margin-bottom: 8px; } #log p { margin: 0 0 8px; } #log b { color: var(--accent); }
+form { display: flex; gap: 8px; margin-bottom: 10px; } form input { flex: 1; min-width: 0; }
+label { display: block; color: var(--dim); margin: 8px 0 4px; } .check input { margin-right: 6px; }
+.note { color: var(--dim); font-size: 13px; } a { color: var(--accent); }

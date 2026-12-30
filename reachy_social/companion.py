@@ -37,6 +37,7 @@ class Companion:
         self.time = 0.0
         self.latency = 0.2
         self.frame_rate = 10.0
+        self.fov = FOV  # half-angles the simulated camera can see, deg
         self.focus = "you"
         self.focus_until = 0.0
         self.set_controller(controller)
@@ -93,7 +94,7 @@ class Companion:
             if person is not None and now >= self._next_frame:
                 self._next_frame = now + 1.0 / self.frame_rate
                 offset = angles_to(person) - gaze
-                if np.all(np.abs(offset) <= FOV):
+                if np.all(np.abs(offset) <= self.fov):
                     self.detect(offset, now)
             while self._pending and self._pending[0][0] <= now:
                 _, captured_at, offset = self._pending.popleft()
